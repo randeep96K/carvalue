@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CarValue — Used Car Price Estimator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117;
+      --surface: #181c27;
+      --surface2: #1e2335;
+      --border: rgba(255,255,255,0.07);
+      --accent: #5C6EFF;
+      --accent-soft: rgba(92,110,255,0.12);
+      --text: #f0f1f5;
+      --muted: #8b90a7;
+      --success: #34d399;
+      --success-soft: rgba(52,211,153,0.08);
+      --success-border: rgba(52,211,153,0.2);
+      --input-bg: #0d1018;
+      --radius: 10px;
+      --radius-lg: 16px;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 1rem 5rem;
+    }
+
+    /* ── Header ── */
+    header {
+      max-width: 780px; margin: 0 auto;
+      padding: 2.2rem 0 1.4rem;
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #5C6EFF, #8B5CF6);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px;
+    }
+    .brand { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .pill {
+      margin-left: auto;
+      font-size: 11px; font-weight: 500;
+      padding: 4px 10px; border-radius: 99px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(92,110,255,0.25);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      max-width: 780px; margin: 3rem auto 0;
+      text-align: center; padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.9rem, 5vw, 2.9rem);
+      font-weight: 700; letter-spacing: -0.04em; line-height: 1.1;
+    }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero p { margin-top: 0.75rem; color: var(--muted); font-size: 0.95rem; line-height: 1.65; }
+    .badges { display: flex; gap: 8px; justify-content: center; margin-top: 1.2rem; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; font-weight: 500; padding: 4px 10px;
+      border-radius: 99px; border: 1px solid var(--border);
+      color: var(--muted); background: var(--surface);
+    }
+
+    /* ── Result ── */
+    .result-banner {
+      max-width: 780px; margin: 1.75rem auto 0;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 2rem;
+      display: flex; align-items: center; gap: 1.25rem;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    .result-icon {
+      width: 50px; height: 50px; flex-shrink: 0;
+      border-radius: 50%; background: rgba(52,211,153,0.12);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .result-label { font-size: 11px; color: var(--success); font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
+    .result-price { font-family: 'Space Grotesk', sans-serif; font-size: 1.85rem; font-weight: 700; margin-top: 3px; }
+    .result-note { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    /* ── Card ── */
+    .form-card {
+      max-width: 780px; margin: 2.5rem auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.1rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .card-header h2 { font-size: 13px; font-weight: 500; color: var(--muted); }
+    form { padding: 1.75rem; }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    @media (max-width: 580px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .sec-label {
+      font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--muted);
+      margin: 1.6rem 0 0.8rem;
+    }
+    .sec-label:first-of-type { margin-top: 0; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .hint { font-size: 11px; color: var(--muted); opacity: 0.65; margin-top: 2px; }
+
+    input, select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    input::placeholder { color: var(--muted); opacity: 0.6; }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b90a7' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+      cursor: pointer;
+    }
+    select option { background: #1a1f30; }
+
+    /* ── Submit ── */
+    .submit-wrap { margin-top: 2rem; }
+    button[type="submit"] {
+      width: 100%;
+      background: linear-gradient(135deg, #5C6EFF, #7C3AED);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px; font-weight: 700;
+      padding: 14px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.01em;
+    }
+    button[type="submit"]:hover { opacity: 0.88; }
+    button[type="submit"]:active { transform: scale(0.99); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; margin-top: 3rem;
+      font-size: 12px; color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🚗</div>
+  <div class="brand">Car<span>Value</span></div>
+  <div class="pill">ML Powered</div>
+</header>
+
+<section class="hero">
+  <h1>Estimate your car's<br><em>true resale value</em></h1>
+  <p>Fill in your vehicle specs below. Our XGBoost model — trained on<br>
+     8,000+ real CarDekho listings — predicts the market price instantly.</p>
+  <div class="badges">
+    <span class="badge">🤖 XGBoost / GBM</span>
+    <span class="badge">📊 8,128 cars trained</span>
+    <span class="badge">🎯 R² ≥ 0.93</span>
+    <span class="badge">🇮🇳 Indian Market</span>
+  </div>
+</section>
+
+{% if prediction %}
+<div class="result-banner">
+  <div class="result-icon">✅</div>
+  <div>
+    <div class="result-label">Estimated Resale Price</div>
+    <div class="result-price">{{ prediction }}</div>
+    <div class="result-note">Prediction based on current market data · Results are indicative</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="form-card">
+  <div class="card-header">
+    <div class="dot"></div>
+    <h2>Enter Vehicle Details</h2>
+  </div>
+
+  <form action="/predict" method="post">
+
+    <div class="sec-label">Basic Information</div>
+    <div class="grid-3">
+      <div class="field">
+        <label for="year">Manufacturing Year</label>
+        <input type="number" id="year" name="year" min="1990" max="2024" placeholder="e.g. 2019" required>
+      </div>
+      <div class="field">
+        <label for="km_driven">Kilometres Driven</label>
+        <input type="number" id="km_driven" name="km_driven" min="0" placeholder="e.g. 35000" required>
+      </div>
+      <div class="field">
+        <label for="seats">Number of Seats</label>
+        <select id="seats" name="seats" required>
+          <option value="">Select</option>
+          <option value="2">2</option>
+          <option value="4">4</option>
+          <option value="5" selected>5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sec-label">Engine & Performance</div>
+    <div class="grid-3">
+      <div class="field">
+        <label for="mileage">Mileage (km/l)</label>
+        <input type="number" id="mileage" name="mileage" step="0.01" min="0" placeholder="e.g. 18.5" required>
+      </div>
+      <div class="field">
+        <label for="engine">Engine Displacement (CC)</label>
+        <input type="number" id="engine" name="engine" step="1" min="0" placeholder="e.g. 1197" required>
+      </div>
+      <div class="field">
+        <label for="max_power">Max Power (bhp)</label>
+        <input type="number" id="max_power" name="max_power" step="0.01" min="0" placeholder="e.g. 82.0" required>
+      </div>
+    </div>
+
+    <div class="sec-label">Fuel & Transmission</div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="fuel">Fuel Type</label>
+        <select id="fuel" name="fuel" required>
+          <option value="">Select fuel type</option>
+          <option value="Petrol">Petrol</option>
+          <option value="Diesel">Diesel</option>
+          <option value="CNG">CNG</option>
+          <option value="LPG">LPG</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="transmission">Transmission</label>
+        <select id="transmission" name="transmission" required>
+          <option value="">Select</option>
+          <option value="Manual">Manual</option>
+          <option value="Automatic">Automatic</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sec-label">Ownership & Seller</div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="owner">Owner Type</label>
+        <select id="owner" name="owner" required>
+          <option value="">Select</option>
+          <option value="First Owner">First Owner</option>
+          <option value="Second Owner">Second Owner</option>
+          <option value="Third Owner">Third Owner</option>
+          <option value="Fourth & Above Owner">Fourth & Above Owner</option>
+          <option value="Test Drive Car">Test Drive Car</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="seller_type">Seller Type</label>
+        <select id="seller_type" name="seller_type" required>
+          <option value="">Select</option>
+          <option value="Individual">Individual</option>
+          <option value="Dealer">Dealer</option>
+          <option value="Trustmark Dealer">Trustmark Dealer</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit">Estimate Resale Price →</button>
+    </div>
+
+  </form>
+</div>
+
+<footer>
+  Built with Flask &middot; scikit-learn &middot; XGBoost &nbsp;|&nbsp;
+  Dataset: <a href="https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho" target="_blank">CarDekho via Kaggle</a>
+</footer>
+
+</body>
+</html>
